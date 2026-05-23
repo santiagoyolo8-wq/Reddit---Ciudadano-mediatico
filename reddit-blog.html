@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reddit: La Plaza Pública del Ciudadano Digital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300;1,8..60,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --orange: #FF4500;
+      --orange-dark: #c93600;
+      --orange-light: #fff0eb;
+      --text: #1a1a1a;
+      --text-muted: #555;
+      --text-faint: #888;
+      --bg: #f7f4f0;
+      --surface: #ffffff;
+      --border: rgba(0,0,0,0.09);
+      --border-strong: rgba(0,0,0,0.15);
+      --red: #E24B4A;
+      --red-bg: #FCEBEB;
+      --red-text: #501313;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 17px;
+      line-height: 1.75;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(247,244,240,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 0.5px solid var(--border);
+      padding: 0 2rem;
+    }
+
+    .nav-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--orange);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+
+    .nav-logo svg { width: 22px; height: 22px; }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--orange); }
+
+    /* ── HERO ── */
+    .hero {
+      background: var(--orange);
+      color: #fff;
+      padding: 5rem 2rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-circles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .hero-circles span {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.06);
+    }
+
+    .hero-circles span:nth-child(1) { width: 320px; height: 320px; top: -80px; right: -60px; }
+    .hero-circles span:nth-child(2) { width: 200px; height: 200px; bottom: -60px; left: 20%; }
+    .hero-circles span:nth-child(3) { width: 140px; height: 140px; top: 30px; left: 5%; background: rgba(255,255,255,0.04); }
+
+    .hero-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.72;
+      margin-bottom: 1.25rem;
+      font-weight: 400;
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(32px, 5vw, 54px);
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-sub {
+      font-size: 17px;
+      opacity: 0.88;
+      max-width: 560px;
+      font-style: italic;
+      font-weight: 300;
+      line-height: 1.6;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      margin-top: 2.5rem;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255,255,255,0.22);
+      font-size: 13px;
+      opacity: 0.78;
+    }
+
+    .hero-meta span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ── LAYOUT ── */
+    .page {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 3rem 2rem 5rem;
+      display: grid;
+      grid-template-columns: 1fr 260px;
+      gap: 3rem;
+      align-items: start;
+    }
+
+    .main-content { min-width: 0; }
+
+    /* ── SIDEBAR ── */
+    .sidebar { position: sticky; top: 76px; }
+
+    .toc-box {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .toc-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-faint);
+      font-weight: 400;
+      margin-bottom: 0.75rem;
+      display: block;
+    }
+
+    .toc-list { list-style: none; }
+
+    .toc-list li {
+      border-left: 2px solid transparent;
+      padding-left: 10px;
+      margin-bottom: 2px;
+      transition: border-color 0.2s;
+    }
+
+    .toc-list li.active { border-color: var(--orange); }
+
+    .toc-list a {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-decoration: none;
+      display: block;
+      padding: 5px 0;
+      transition: color 0.2s;
+      line-height: 1.4;
+    }
+
+    .toc-list a:hover,
+    .toc-list li.active a { color: var(--orange); }
+
+    .sidebar-badge {
+      background: var(--orange-light);
+      border: 0.5px solid rgba(255,69,0,0.2);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+      font-size: 13px;
+      color: var(--orange-dark);
+      line-height: 1.5;
+    }
+
+    .sidebar-badge strong { display: block; font-size: 14px; margin-bottom: 4px; }
+
+    /* ── SECTION ── */
+    section { margin-bottom: 3.5rem; }
+
+    .section-label {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--orange);
+      font-weight: 400;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+
+    h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 400;
+      font-style: italic;
+      margin: 2rem 0 0.75rem;
+      color: var(--text);
+    }
+
+    p { margin-bottom: 1rem; color: var(--text-muted); }
+    p strong { color: var(--text); font-weight: 600; }
+
+    hr {
+      border: none;
+      border-top: 0.5px solid var(--border);
+      margin: 3rem 0;
+    }
+
+    /* ── PILLS ── */
+    .pill {
+      display: inline-block;
+      background: #f0ede8;
+      border: 0.5px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 3px 11px;
+      font-size: 13px;
+      color: var(--orange);
+      margin: 2px;
+      font-weight: 400;
+    }
+
+    /* ── BENEFIT GRID ── */
+    .benefit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 1.5rem 0;
+    }
+
+    .benefit-card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem 1.2rem;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .benefit-card:hover {
+      border-color: rgba(255,69,0,0.3);
+      transform: translateY(-2px);
+    }
+
+    .benefit-icon {
+      font-size: 22px;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .benefit-card h4 {
+      font-family: 'Source Serif 4', serif;
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .benefit-card p {
+      font-size: 13.5px;
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    /* ── STEPS ── */
+    .steps { list-style: none; margin: 1.5rem 0; }
+
+    .step {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      align-items: flex-start;
+    }
+
+    .step-num {
+      background: var(--orange);
+      color: #fff;
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-body h4 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+      font-family: 'Source Serif 4', serif;
+    }
+
+    .step-body p { font-size: 14px; margin: 0; }
+
+    /* ── EXAMPLES ── */
+    .example-card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem 1.5rem;
+      margin: 1.1rem 0;
+      transition: border-color 0.2s;
+    }
+
+    .example-card:hover { border-color: rgba(255,69,0,0.35); }
+
+    .ex-tag {
+      display: inline-block;
+      background: var(--orange);
+      color: #fff;
+      font-size: 11px;
+      padding: 3px 11px;
+      border-radius: 20px;
+      margin-bottom: 0.75rem;
+      letter-spacing: 0.04em;
+    }
+
+    .example-card h4 {
+      font-family: 'Playfair Display', serif;
+      font-size: 17px;
+      font-weight: 400;
+      font-style: italic;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .example-card p { font-size: 14.5px; margin: 0; line-height: 1.65; }
+
+    /* ── RISK LIST ── */
+    .risk-list { list-style: none; margin: 1rem 0; }
+
+    .risk-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px 0;
+      border-bottom: 0.5px solid var(--border);
+      font-size: 15px;
+    }
+
+    .risk-item:last-child { border-bottom: none; }
+
+    .risk-icon { color: var(--red); font-size: 18px; margin-top: 1px; flex-shrink: 0; }
+
+    .warning-box {
+      background: var(--red-bg);
+      border-left: 3px solid var(--red);
+      border-radius: 0 10px 10px 0;
+      padding: 1rem 1.25rem;
+      margin: 1.25rem 0;
+    }
+
+    .warning-box p { color: var(--red-text); font-size: 14.5px; margin: 0; }
+    .warning-box strong { color: #A32D2D; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #1a1a1a;
+      color: rgba(255,255,255,0.55);
+      padding: 2.5rem 2rem;
+      font-size: 13.5px;
+      text-align: center;
+    }
+
+    footer .footer-logo {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--orange);
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    footer p { color: rgba(255,255,255,0.45); margin: 0; }
+
+    /* ── PROGRESS BAR ── */
+    #progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      background: var(--orange);
+      width: 0%;
+      z-index: 200;
+      transition: width 0.1s linear;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 720px) {
+      .page { grid-template-columns: 1fr; }
+      .sidebar { position: static; display: none; }
+      .benefit-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-inner > * {
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .hero-inner > *:nth-child(1) { animation-delay: 0.1s; }
+    .hero-inner > *:nth-child(2) { animation-delay: 0.22s; }
+    .hero-inner > *:nth-child(3) { animation-delay: 0.34s; }
+    .hero-inner > *:nth-child(4) { animation-delay: 0.46s; }
+
+    /* Back to top */
+    #back-top {
+      position: fixed;
+      bottom: 2rem; right: 2rem;
+      background: var(--orange);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 42px; height: 42px;
+      cursor: pointer;
+      font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.3s, transform 0.3s;
+      z-index: 99;
+    }
+
+    #back-top.show { opacity: 1; transform: translateY(0); }
+    #back-top:hover { background: var(--orange-dark); }
+  </style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="#">
+      <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="10" cy="10" r="10" fill="#FF4500"/>
+        <ellipse cx="10" cy="11.5" rx="5.5" ry="3.5" fill="white"/>
+        <circle cx="7.5" cy="10.5" r="1" fill="#FF4500"/>
+        <circle cx="12.5" cy="10.5" r="1" fill="#FF4500"/>
+        <path d="M8 13.5c.5.5 3.5.5 4 0" stroke="#FF4500" stroke-width="0.8" stroke-linecap="round"/>
+        <circle cx="14.5" cy="5.5" r="1.5" fill="white"/>
+        <line x1="13" y1="7" x2="11.5" y2="9" stroke="white" stroke-width="0.8"/>
+        <circle cx="5.5" cy="8" r="1" fill="white"/>
+        <circle cx="14.5" cy="8" r="1" fill="white"/>
+      </svg>
+      Reddit como herramienta ciudadana
+    </a>
+    <ul class="nav-links">
+      <li><a href="#intro">Qué es</a></li>
+      <li><a href="#benefits">Beneficios</a></li>
+      <li><a href="#steps">Paso a paso</a></li>
+      <li><a href="#examples">Ejemplos</a></li>
+      <li><a href="#risks">Riesgos</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-circles">
+    <span></span><span></span><span></span>
+  </div>
+  <div class="hero-inner">
+    <p class="hero-eyebrow">Guía práctica digital &nbsp;·&nbsp; Ciudadanía mediática &nbsp;·&nbsp; Unidad 4</p>
+    <h1>Reddit: la plaza pública<br>del ciudadano digital</h1>
+    <p class="hero-sub">Cómo usar la "primera página de internet" para informarte críticamente, participar en debates ciudadanos y navegar la desinformación.</p>
+    <div class="hero-meta">
+      <span>📅 Mayo 2026</span>
+      <span>📖 Alfabetización mediática</span>
+      <span>⏱️ 8 min de lectura</span>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+  <main class="main-content">
+
+    <!-- INTRO -->
+    <section id="intro">
+      <span class="section-label">Parte 1 — Introducción</span>
+      <h2>¿Qué es Reddit?</h2>
+      <p>Reddit es una plataforma de agregación de contenido, debates y comunidades fundada en 2005. Se organiza en <strong>subreddits</strong> (comunidades temáticas), donde cualquier persona puede publicar noticias, preguntas, imágenes o reflexiones, y la comunidad vota para determinar qué contenido sube o baja en visibilidad.</p>
+      <p>Con más de 1.200 millones de usuarios activos mensuales al año 2024, Reddit es hoy una de las fuentes de información más consultadas del mundo, particularmente para temas de política, ciencia, activismo y verificación de hechos. En Colombia y América Latina, comunidades como <span class="pill">r/Colombia</span> <span class="pill">r/latinoamerica</span> <span class="pill">r/Colombia_news</span> han sido espacios de organización y debate cívico.</p>
+      <h3>Su modelo: la democracia del voto colectivo</h3>
+      <p>A diferencia de algoritmos opacos en Instagram o TikTok, Reddit hace visible el proceso de curación: los usuarios votan abiertamente. Esto permite que el ciudadano mediático entienda <strong>cómo y por qué</strong> cierto contenido gana visibilidad, un elemento clave de la alfabetización mediática.</p>
+    </section>
+
+    <hr>
+
+    <!-- BENEFITS -->
+    <section id="benefits">
+      <span class="section-label">Parte 1 — Análisis</span>
+      <h2>Beneficios para el ciudadano mediático</h2>
+      <p>Reddit aporta herramientas únicas para la <strong>alfabetización mediática</strong> y la <strong>participación ciudadana</strong>:</p>
+
+      <div class="benefit-grid">
+        <div class="benefit-card">
+          <span class="benefit-icon">🗞️</span>
+          <h4>Diversidad de fuentes</h4>
+          <p>Acceso a miles de perspectivas sobre el mismo hecho en un solo lugar, facilitando la comparación crítica.</p>
+        </div>
+        <div class="benefit-card">
+          <span class="benefit-icon">🛡️</span>
+          <h4>Verificación colectiva</h4>
+          <p>La comunidad señala activamente errores, fuentes falsas y desinformación. Los comentarios son parte del contenido.</p>
+        </div>
+        <div class="benefit-card">
+          <span class="benefit-icon">🤝</span>
+          <h4>Organización ciudadana</h4>
+          <p>Permite coordinar acciones colectivas, peticiones y movilizaciones en torno a causas compartidas.</p>
+        </div>
+        <div class="benefit-card">
+          <span class="benefit-icon">🧠</span>
+          <h4>Debate de alta calidad</h4>
+          <p>En muchos subreddits se exigen fuentes, argumentos y respeto al debate, creando discusiones más profundas.</p>
+        </div>
+      </div>
+
+      <h3>Su rol en la alfabetización mediática</h3>
+      <p>A diferencia de redes como TikTok o Instagram, Reddit fomenta debates escritos y extensos, donde los usuarios deben argumentar y citar fuentes. Subreddits como <span class="pill">r/Factcheck</span> <span class="pill">r/MediaAnalysis</span> <span class="pill">r/badscience</span> están especialmente dedicados a desmantelar la desinformación.</p>
+      <p>Reddit también es un espacio de <strong>ciberactivismo</strong>: comunidades enteras han impulsado cambios legislativos, destapado corrupción y coordinado respuestas humanitarias, todo de manera autónoma y descentralizada.</p>
+    </section>
+
+    <hr>
+
+    <!-- STEPS -->
+    <section id="steps">
+      <span class="section-label">Parte 2 — Guía práctica</span>
+      <h2>Cómo usarlo paso a paso</h2>
+
+      <ol class="steps">
+        <li class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h4>Crea tu cuenta en Reddit</h4>
+            <p>Ve a <strong>reddit.com</strong> y regístrate con tu correo. Elige un nombre de usuario que no revele tu identidad personal si tratas temas sensibles o políticos.</p>
+          </div>
+        </li>
+        <li class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h4>Suscríbete a subreddits relevantes</h4>
+            <p>Busca comunidades sobre política colombiana, noticias, ciencia o activismo. Ejemplos: <span class="pill">r/Colombia</span> <span class="pill">r/worldnews</span> <span class="pill">r/askscience</span> <span class="pill">r/latinoamerica</span></p>
+          </div>
+        </li>
+        <li class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h4>Aprende a leer el sistema de votos</h4>
+            <p>Los posts con más "upvotes" son los más valorados por la comunidad. Pero ojo: popularidad no siempre equivale a verdad. Lee los comentarios críticos, no solo el post principal.</p>
+          </div>
+        </li>
+        <li class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <h4>Verifica siempre las fuentes</h4>
+            <p>Cuando leas una noticia o dato, ve directamente al enlace fuente. Usa herramientas complementarias como Google Scholar o sitios de fact-checking colombiano como <strong>Colombia Check</strong>.</p>
+          </div>
+        </li>
+        <li class="step">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <h4>Participa y contribuye</h4>
+            <p>Comenta aportando argumentos fundamentados. Puedes denunciar posts de desinformación usando el botón <strong>"Report"</strong> y así ayudar a toda la comunidad.</p>
+          </div>
+        </li>
+        <li class="step">
+          <div class="step-num">6</div>
+          <div class="step-body">
+            <h4>Usa Reddit Search para investigar</h4>
+            <p>Busca un tema que quieras profundizar. Reddit muestra debates históricos sobre ese tema, ideales para comparar cómo ha evolucionado la opinión pública a lo largo del tiempo.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <hr>
+
+    <!-- EXAMPLES -->
+    <section id="examples">
+      <span class="section-label">Parte 2 — Casos de uso</span>
+      <h2>Ejemplos de uso ciudadano</h2>
+
+      <div class="example-card">
+        <span class="ex-tag">Caso real · Colombia</span>
+        <h4>El Paro Nacional de 2021 en r/Colombia</h4>
+        <p>Durante el paro nacional de abril–junio de 2021, el subreddit r/Colombia se convirtió en un espacio donde ciudadanos compartían videos, denuncias de abuso policial y recursos de ayuda humanitaria. La comunidad organizó hilos de seguimiento en tiempo real que superaron en velocidad y detalle a varios medios tradicionales, convirtiéndose en una fuente primaria de documentación ciudadana.</p>
+      </div>
+
+      <div class="example-card">
+        <span class="ex-tag">Caso real · Global</span>
+        <h4>r/worldnews y la verificación durante la pandemia</h4>
+        <p>En 2020, r/worldnews fue uno de los primeros espacios donde se documentó el brote en Wuhan antes de la declaración oficial de la OMS. La comunidad exigió fuentes verificables a cada publicación, creando un modelo de co-verificación ciudadana sin precedentes que influyó en la cobertura de medios internacionales.</p>
+      </div>
+
+      <div class="example-card">
+        <span class="ex-tag">Caso hipotético</span>
+        <h4>Un estudiante colombiano y las elecciones 2026</h4>
+        <p>Imagina que quieres comparar propuestas de candidatos al Congreso. Puedes buscar en r/Colombia debates sobre cada candidato, leer argumentos de ciudadanos con distintas posturas y cotejar con sus programas oficiales, todo desde Reddit, en menos de 20 minutos. Así ejerces un voto más informado.</p>
+      </div>
+    </section>
+
+    <hr>
+
+    <!-- RISKS -->
+    <section id="risks">
+      <span class="section-label">Parte 2 — Advertencias</span>
+      <h2>Riesgos y limitaciones</h2>
+
+      <div class="warning-box">
+        <p><strong>Importante:</strong> Reddit es una herramienta poderosa, pero como toda plataforma digital, tiene riesgos que el ciudadano informado debe conocer y gestionar de manera crítica.</p>
+      </div>
+
+      <ul class="risk-list">
+        <li class="risk-item">
+          <span class="risk-icon">⚠️</span>
+          <div><strong>Cámaras de eco:</strong> Al suscribirte solo a subreddits que confirman tus ideas, puedes quedar atrapado en una burbuja informativa sin perspectivas contrarias ni pensamiento crítico real.</div>
+        </li>
+        <li class="risk-item">
+          <span class="risk-icon">⚠️</span>
+          <div><strong>Desinformación disfrazada:</strong> Cualquiera puede publicar. Un post con muchos upvotes puede contener datos falsos. Siempre verifica la fuente primaria antes de compartir o creer algo.</div>
+        </li>
+        <li class="risk-item">
+          <span class="risk-icon">⚠️</span>
+          <div><strong>Sesgo angloparlante:</strong> La mayoría del contenido está en inglés. El contenido en español y sobre América Latina es más limitado y, a veces, menos moderado o verificado.</div>
+        </li>
+        <li class="risk-item">
+          <span class="risk-icon">⚠️</span>
+          <div><strong>Anonimato y toxicidad:</strong> El anonimato puede generar discursos de odio, ataques personales y manipulación de opiniones por parte de cuentas coordinadas o bots.</div>
+        </li>
+        <li class="risk-item">
+          <span class="risk-icon">⚠️</span>
+          <div><strong>Privacidad de datos:</strong> Reddit recopila datos de navegación y comportamiento. Evita compartir información personal sensible, especialmente en temas políticos o de activismo.</div>
+        </li>
+      </ul>
+    </section>
+
+  </main>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" aria-label="Navegación lateral">
+    <div class="toc-box">
+      <span class="toc-label">En este artículo</span>
+      <ul class="toc-list" id="toc">
+        <li data-target="intro"><a href="#intro">¿Qué es Reddit?</a></li>
+        <li data-target="benefits"><a href="#benefits">Beneficios ciudadanos</a></li>
+        <li data-target="steps"><a href="#steps">Paso a paso</a></li>
+        <li data-target="examples"><a href="#examples">Ejemplos de uso</a></li>
+        <li data-target="risks"><a href="#risks">Riesgos y advertencias</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-badge">
+      <strong>📌 Recurso clave</strong>
+      Reddit.com es gratuito y accesible desde cualquier dispositivo. No requiere cuenta para leer; solo para participar y votar.
+    </div>
+  </aside>
+</div>
+
+<footer>
+  <div class="footer-logo">
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="10" cy="10" r="10" fill="#FF4500"/>
+      <ellipse cx="10" cy="11.5" rx="5.5" ry="3.5" fill="white"/>
+      <circle cx="7.5" cy="10.5" r="1" fill="#FF4500"/>
+      <circle cx="12.5" cy="10.5" r="1" fill="#FF4500"/>
+      <path d="M8 13.5c.5.5 3.5.5 4 0" stroke="#FF4500" stroke-width="0.8" stroke-linecap="round"/>
+      <circle cx="14.5" cy="5.5" r="1.5" fill="white"/>
+      <line x1="13" y1="7" x2="11.5" y2="9" stroke="white" stroke-width="0.8"/>
+    </svg>
+    Reddit como herramienta ciudadana
+  </div>
+  <p>Guía práctica digital &nbsp;·&nbsp; Ciudadanía Mediática &nbsp;·&nbsp; Unidad 4 &nbsp;·&nbsp; 2026</p>
+</footer>
+
+<button id="back-top" aria-label="Volver al inicio" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+  // Progress bar
+  const bar = document.getElementById('progress');
+  window.addEventListener('scroll', () => {
+    const s = document.documentElement;
+    const pct = (s.scrollTop / (s.scrollHeight - s.clientHeight)) * 100;
+    bar.style.width = pct + '%';
+    document.getElementById('back-top').classList.toggle('show', s.scrollTop > 300);
+  });
+
+  // Active TOC highlight
+  const sections = document.querySelectorAll('section[id]');
+  const tocItems = document.querySelectorAll('#toc li[data-target]');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        tocItems.forEach(li => {
+          li.classList.toggle('active', li.dataset.target === e.target.id);
+        });
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>
